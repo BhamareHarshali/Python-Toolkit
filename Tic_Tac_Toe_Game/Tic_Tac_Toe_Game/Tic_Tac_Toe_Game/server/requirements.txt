@@ -1,0 +1,5 @@
+opencv-python==4.8.0.74
+mediapipe==0.10.21
+numpy
+pillow
+screen-brightness-control

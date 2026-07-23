@@ -1,0 +1,91 @@
+{% extends "base.html" %}
+
+{% block content %}
+<h2>Manage Collection Centers</h2>
+
+<div class="row mt-4">
+    <div class="col-md-4">
+        <div class="card">
+            <div class="card-header">
+                <h4>{{ center and "Edit" or "Add New" }} Collection Center</h4>
+            </div>
+            <div class="card-body">
+                <form method="POST" action="{{ url_for('manage_collection_centers', edit=center.id) if center else url_for('manage_collection_centers') }}">
+                    <div class="mb-3">
+                        <label for="name" class="form-label">Center Name</label>
+                        <input type="text" class="form-control" id="name" name="name" value="{{ center.name if center else '' }}" required>
+                    </div>
+                    <div class="mb-3">
+                        <label for="address" class="form-label">Address</label>
+                        <textarea class="form-control" id="address" name="address" rows="2" required>{{ center.address if center else '' }}</textarea>
+                    </div>
+                    <div class="mb-3">
+                        <label for="contact_number" class="form-label">Contact Number</label>
+                        <input type="tel" class="form-control" id="contact_number" name="contact_number" 
+                               pattern="[0-9]{10}" title="Please enter a valid 10-digit phone number"
+                               value="{{ center.contact_number if center else '' }}" required>
+                    </div>
+                    <div class="mb-3">
+                        <label for="in_charge" class="form-label">In-charge Person</label>
+                        <input type="text" class="form-control" id="in_charge" name="in_charge"
+                               value="{{ center.in_charge if center else '' }}" required>
+                    </div>
+                    <div class="mb-3">
+                        <label for="working_hours" class="form-label">Working Hours</label>
+                        <input type="text" class="form-control" id="working_hours" name="working_hours" 
+                               placeholder="e.g., 9:00 AM - 5:00 PM"
+                               value="{{ center.working_hours if center else '' }}" required>
+                    </div>
+                    <div class="d-grid">
+                        <button type="submit" class="btn btn-primary">{{ center and "Update" or "Add" }} Center</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-md-8">
+        <div class="card">
+            <div class="card-header">
+                <h4>Collection Centers List</h4>
+            </div>
+            <div class="card-body">
+                {% if centers %}
+                    <table class="table">
+                        <thead>
+                            <tr>
+                                <th>Name</th>
+                                <th>Address</th>
+                                <th>Contact</th>
+                                <th>In-charge</th>
+                                <th>Working Hours</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for center in centers %}
+                            <tr>
+                                <td>{{ center.name }}</td>
+                                <td>{{ center.address }}</td>
+                                <td>{{ center.contact_number }}</td>
+                                <td>{{ center.in_charge }}</td>
+                                <td>{{ center.working_hours }}</td>
+                                <td class="d-flex gap-2">
+                                    <a href="{{ url_for('manage_collection_centers', edit=center.id) }}"
+ class="btn btn-sm btn-warning">Edit</a>
+                                    <form method="POST" action="{{ url_for('delete_center', center_id=center.id) }}">
+                                        <button type="submit" class="btn btn-sm btn-danger" onclick="return confirm('Are you sure?')">Delete</button>
+                                    </form>
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                {% else %}
+                    <p>No collection centers added yet.</p>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

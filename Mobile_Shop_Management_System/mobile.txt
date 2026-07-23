@@ -1,0 +1,6 @@
+ID        NAME                BRAND          PRICE       QUANTITY  GIFT                WARRANTY       
+------------------------------------------------------------------------------------------------
+101       Galaxy_S24          Samsung        75000       5         Bluetooth_Earbuds    2_Years
+102       iPhone_16           Apple          85000       3         Smart_Watch         1_Year
+103       Vivo_V50            Vivo           35000       7         Back_Cover          1_Year
+104       Nord 5              OnePlus        45000       5         Fast Charger         1_Year

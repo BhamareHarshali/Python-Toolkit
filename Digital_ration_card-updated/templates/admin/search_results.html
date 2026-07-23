@@ -1,0 +1,84 @@
+{% extends "base.html" %}
+
+{% block content %}
+<h2>Search Results</h2>
+
+<div class="row mt-4">
+    <div class="col-md-12">
+        <div class="card">
+            <div class="card-header d-flex justify-content-between align-items-center">
+                <h4>User Search Results</h4>
+                <a href="{{ url_for('search_user') }}" class="btn btn-primary">New Search</a>
+            </div>
+            <div class="card-body">
+                {% if users %}
+                    <div class="table-responsive">
+                        <table class="table">
+                            <thead>
+                                <tr>
+                                    <th>Username</th>
+                                    <th>Email</th>
+                                    <th>Phone</th>
+                                    <th>Address</th>
+                                    <th>Family Members</th>
+                                    <th>Last Allocation</th>
+                                    <th>Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for user in users %}
+                                <tr>
+                                    <td>{{ user.username }}</td>
+                                    <td>{{ user.email }}</td>
+                                    <td>{{ user.phone_number or 'Not provided' }}</td>
+                                    <td>{{ user.address or 'Not provided' }}</td>
+                                    <td>
+                                        <span class="badge bg-primary">{{ user.family_members|length }}</span>
+                                        <span class="badge bg-success">{{ user.family_members|selectattr('is_verified')|list|length }} verified</span>
+                                    </td>
+                                    <td>
+                                        {% set last_allocation = user.ration_allocations|sort(attribute='allocation_date')|last %}
+                                        {% if last_allocation %}
+                                            {{ last_allocation.allocation_date.strftime('%Y-%m-%d') }}
+                                            {% if last_allocation.is_collected %}
+                                                <span class="badge bg-success">Collected</span>
+                                            {% else %}
+                                                <span class="badge bg-warning">Pending</span>
+                                            {% endif %}
+                                        {% else %}
+                                            <span class="badge bg-secondary">No allocations</span>
+                                        {% endif %}
+                                    </td>
+                                    <td>
+                                        <div class="btn-group">
+                                            <a href="{{ url_for('user_details', user_id=user.id) }}" 
+                                               class="btn btn-sm btn-info" data-bs-toggle="tooltip" 
+                                               title="View Details">
+                                                <i class="fas fa-eye"></i>
+                                            </a>
+                                            <a href="{{ url_for('verify_member_enhanced', member_id=user.id) }}" 
+                                               class="btn btn-sm btn-success" data-bs-toggle="tooltip" 
+                                               title="Verify Members">
+                                                <i class="fas fa-check"></i>
+                                            </a>
+                                            <button class="btn btn-sm btn-warning" data-bs-toggle="tooltip" 
+                                                    title="Edit User">
+                                                <i class="fas fa-edit"></i>
+                                            </button>
+                                        </div>
+                                    </td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                {% else %}
+                    <div class="alert alert-info">
+                        No users found matching your search criteria.
+                    </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %} 

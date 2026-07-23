@@ -1,0 +1,105 @@
+{% extends "base.html" %}
+
+{% block content %}
+<h2>Manage Ration Distribution</h2>
+
+<div class="row mt-4">
+    <div class="col-md-12">
+        <div class="card">
+            <div class="card-header">
+                <h4>Pending Ration Collections</h4>
+            </div>
+            <div class="card-body">
+                {% if allocations %}
+                    <table class="table">
+                        <thead>
+                            <tr>
+                                <th>Family Head</th>
+                                <th>Item</th>
+                                <th>Allocation Date</th>
+                                <th>Quantity</th>
+                                <th>Collection Center</th>
+                                <th>Status</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for allocation in allocations %}
+                            <tr>
+                                <td>{{ allocation.user.username }}</td>
+                                <td>{{ allocation.item.name }}</td>
+                                <td>{{ allocation.created_at.strftime('%Y-%m-%d') }}</td>
+                                <td>{{ allocation.quantity }} {{ allocation.item.unit }}</td>
+                                <td>{{ allocation.collection_center.name if allocation.collection_center else 'Not Assigned' }}</td>
+                                <td>
+                                    {% if allocation.status == 'collected' %}
+                                        <span class="badge bg-success">Collected</span>
+                                    {% elif allocation.status == 'approved' %}
+                                        <span class="badge bg-info">Approved</span>
+                                    {% elif allocation.status == 'rejected' %}
+                                        <span class="badge bg-danger">Rejected</span>
+                                    {% else %}
+                                        <span class="badge bg-warning">Pending</span>
+                                    {% endif %}
+                                </td>
+                                <td>
+                                    {% if allocation.status == 'pending' %}
+                                        <form method="POST" action="{{ url_for('update_ration_status', allocation_id=allocation.id) }}" class="d-inline">
+                                            <button type="submit" name="action" value="approve" class="btn btn-sm btn-success">Approve</button>
+                                            <button type="submit" name="action" value="reject" class="btn btn-sm btn-danger">Reject</button>
+                                        </form>
+                                    {% endif %}
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                {% else %}
+                    <p>No pending ration collections.</p>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row mt-4">
+    <div class="col-md-6">
+        <div class="card">
+            <div class="card-header">
+                <h4>Monthly Distribution Summary</h4>
+            </div>
+            <div class="card-body">
+                <ul class="list-group">
+                    <li class="list-group-item d-flex justify-content-between align-items-center">
+                        Total Allocations
+                        <span class="badge bg-primary rounded-pill">{{ total_allocations }}</span>
+                    </li>
+                    <li class="list-group-item d-flex justify-content-between align-items-center">
+                        Collected
+                        <span class="badge bg-success rounded-pill">{{ collected_count }}</span>
+                    </li>
+                    <li class="list-group-item d-flex justify-content-between align-items-center">
+                        Pending Collections
+                        <span class="badge bg-warning rounded-pill">{{ pending_count }}</span>
+                    </li>
+                </ul>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-md-6">
+        <div class="card">
+            <div class="card-header">
+                <h4>Quick Actions</h4>
+            </div>
+            <div class="card-body">
+                <div class="d-grid gap-2">
+                    <a href="{{ url_for('stock_management') }}" class="btn btn-primary">Manage Stock</a>
+                    <a href="{{ url_for('manage_collection_centers') }}" class="btn btn-info">Manage Collection Centers</a>
+                    <a href="{{ url_for('admin_reports') }}" class="btn btn-secondary">View Reports</a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %} 

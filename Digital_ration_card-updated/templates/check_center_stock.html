@@ -1,0 +1,157 @@
+{% extends "base.html" %}
+
+{% block content %}
+<h2>Stock Availability at {{ center.name }}</h2>
+
+<div class="row mt-4">
+    <div class="col-md-4">
+        <div class="card">
+            <div class="card-header">
+                <h4>Center Details</h4>
+            </div>
+            <div class="card-body">
+                <p><strong>Address:</strong> {{ center.address }}</p>
+                <p><strong>Contact:</strong> {{ center.contact_number }}</p>
+                <p><strong>In-charge:</strong> {{ center.in_charge }}</p>
+                <p><strong>Working Hours:</strong> {{ center.working_hours }}</p>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-md-8">
+        <div class="card">
+            <div class="card-header">
+                <h4>Available Stock</h4>
+            </div>
+            <div class="card-body">
+                {% if stocks %}
+                    <div class="table-responsive">
+                        <table class="table">
+                            <thead>
+                                <tr>
+                                    <th>Item</th>
+                                    <th>Available Quantity</th>
+                                    <th>Unit</th>
+                                    <th>Price per Unit</th>
+                                    <th>Status</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for stock in stocks %}
+                                <tr>
+                                    <td>{{ stock.item_name }}</td>
+                                    <td>{{ stock.quantity }}</td>
+                                    <td>{{ stock.unit }}</td>
+                                    <td>₹{{ stock.price_per_unit }}</td>
+                                    <td>
+                                        {% if stock.quantity > 20 %}
+                                            <span class="badge bg-success">In Stock</span>
+                                        {% elif stock.quantity > 0 %}
+                                            <span class="badge bg-warning">Low Stock</span>
+                                        {% else %}
+                                            <span class="badge bg-danger">Out of Stock</span>
+                                        {% endif %}
+                                    </td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                {% else %}
+                    <div class="alert alert-info">
+                        No stock information available for this center.
+                    </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+
+{% if current_user.allocations %}
+<div class="row mt-4">
+    <div class="col-md-12">
+        <div class="card">
+            <div class="card-header">
+                <h4>Your Pending Collections</h4>
+            </div>
+            <div class="card-body">
+                <div class="table-responsive">
+                    <table class="table">
+                        <thead>
+                            <tr>
+                                <th>Allocation Date</th>
+                                <th>Quantity</th>
+                                <th>Item</th>
+                                <th>Status</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for allocation in current_user.allocations if allocation.status != 'collected' %}
+                            <tr>
+                                <td>{{ allocation.created_at.strftime('%Y-%m-%d') }}</td>
+                                <td>{{ allocation.quantity }} {{ allocation.item.unit }}</td>
+                                <td>{{ allocation.item.name }}</td>
+                                <td>
+                                    {% if allocation.status == 'collected' %}
+                                        <span class="badge bg-success">Collected</span>
+                                    {% else %}
+                                        <span class="badge bg-warning">{{ allocation.status|title }}</span>
+                                    {% endif %}
+                                </td>
+                                <td>
+                                    {% if allocation.status == 'approved' %}
+                                        <button class="btn btn-sm btn-primary" data-bs-toggle="modal" 
+                                                data-bs-target="#scheduleCollection{{ allocation.id }}">
+                                            Schedule Collection
+                                        </button>
+                                    {% endif %}
+                                </td>
+                            </tr>
+
+                            <!-- Schedule Collection Modal -->
+                            <div class="modal fade" id="scheduleCollection{{ allocation.id }}" tabindex="-1">
+                                <div class="modal-dialog">
+                                    <div class="modal-content">
+                                        <div class="modal-header">
+                                            <h5 class="modal-title">Schedule Collection</h5>
+                                            <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                                        </div>
+                                        <form method="POST" action="{{ url_for('schedule_collection') }}">
+                                            <div class="modal-body">
+                                                <input type="hidden" name="allocation_id" value="{{ allocation.id }}">
+                                                <input type="hidden" name="center_id" value="{{ center.id }}">
+                                                
+                                                <div class="mb-3">
+                                                    <label for="collection_date" class="form-label">Preferred Collection Date</label>
+                                                    <input type="date" class="form-control" id="collection_date" 
+                                                           name="collection_date" required>
+                                                </div>
+                                                
+                                                <div class="mb-3">
+                                                    <label for="time_slot" class="form-label">Preferred Time Slot</label>
+                                                    <select class="form-select" id="time_slot" name="time_slot" required>
+                                                        <option value="">Select time slot...</option>
+                                                        <option value="morning">Morning (9 AM - 12 PM)</option>
+                                                        <option value="afternoon">Afternoon (2 PM - 5 PM)</option>
+                                                    </select>
+                                                </div>
+                                            </div>
+                                            <div class="modal-footer">
+                                                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+                                                <button type="submit" class="btn btn-primary">Schedule Collection</button>
+                                            </div>
+                                        </form>
+                                    </div>
+                                </div>
+                            </div>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endif %}
+{% endblock %} 

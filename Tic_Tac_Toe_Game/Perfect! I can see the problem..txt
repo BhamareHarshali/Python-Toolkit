@@ -1,0 +1,126 @@
+Perfect! I can see the problem.
+
+Your current folder contains another folder named Tic_Tac_Toe_Game inside it:
+
+Tic_Tac_Toe_Game
+└── Tic_Tac_Toe_Game
+
+You need to go one level deeper.
+
+Run:
+cd Tic_Tac_Toe_Game
+
+Then check:
+
+dir
+
+You should now see folders/files like:
+
+client
+server
+
+or
+
+app.py
+main.py
+requirements.txt
+
+depending on the project structure.
+
+If you see server
+
+Run:
+
+cd server
+dir
+
+Then install:
+
+pip install -r requirements.txt
+
+And start the game:
+
+python main.py
+Quick Check
+
+Paste the output of:
+
+cd Tic_Tac_Toe_Game
+dir
+
+and I'll tell you the exact next command to run.
+
+
+PS C:\Users\DELL\OneDrive\Desktop\CLASSROOM\FBS Core Python PRogramming\Tic_Tac_Toe_Game\Tic_Tac_Toe_Game\Tic_Tac_Toe_Game> cd server
+>> dir
+
+
+    Directory: C:\Users\DELL\OneDrive\Desktop\CLASSROOM\FBS Core 
+    Python PRogramming\Tic_Tac_Toe_Game\Tic_Tac_Toe_Game\Tic_Tac_T
+    oe_Game\server
+
+
+Mode                 LastWriteTime         Length Name            
+----                 -------------         ------ ----            
+dar--l        06-06-2026     13:05                __pycache__     
+-a---l        06-06-2026     13:05           3688 app.py          
+-a---l        06-06-2026     13:05           3999 game_logic.py   
+-a---l        06-06-2026     13:05           9094 gesture_engine.p
+                                                  y               
+-a---l        06-06-2026     13:05          11161 main.py         
+-a---l        06-06-2026     13:05             82 requirements.txt
+-a---l        06-06-2026     13:05           7146 ui.py           
+
+
+PS C:\Users\DELL\OneDrive\Desktop\CLASSROOM\FBS Core Python PRogramming\Tic_Tac_Toe_Game\Tic_Tac_Toe_Game\Tic_Tac_Toe_Game\server> pip install -r requirements.txt
+Collecting opencv-python==4.8.0.74 (from -r requirements.txt (line 1))
+  Downloading opencv_python-4.8.0.74-cp37-abi3-win_amd64.whl.metadata (19 kB)
+ERROR: Could not find a version that satisfies the requirement mediapipe==0.10.21 (from versions: 0.10.30, 0.10.31, 0.10.32, 0.10.33, 0.10.35)
+
+[notice] A new release of pip is available: 24.3.1 -> 26.1.2
+[notice] To update, run: python.exe -m pip install --upgrade pip
+ERROR: No matching distribution found for mediapipe==0.10.21
+PS C:\Users\DELL\OneDrive\Desktop\CLASSROOM\FBS Core Python PRogramming\Tic_Tac_Toe_Game\Tic_Tac_Toe_Game\Tic_Tac_Toe_Game\server> 
+
+Good progress. The project folder is correct now.
+
+The issue is that the project's requirements.txt asks for:
+
+mediapipe==0.10.21
+
+but that version is no longer available for your Python version.
+
+First, check your Python version
+
+Run:
+
+python --version
+
+Paste the result here.
+
+Most likely fix
+
+Install the newer MediaPipe version manually:
+
+pip install mediapipe==0.10.35
+
+If that succeeds, install the remaining packages:
+
+pip install opencv-python numpy pillow flask flask-cors screen-brightness-control
+
+Then run:
+
+python main.py
+If MediaPipe still fails
+
+Your Python version may be too new or too old.
+
+Run:
+
+python --version
+
+and
+
+pip --version
+
+Paste both outputs, and I'll give you the exact commands needed for your setup.

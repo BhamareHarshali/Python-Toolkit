@@ -1,0 +1,66 @@
+{% extends "base.html" %}
+
+{% block content %}
+<h2>Admin Statistics Dashboard</h2>
+
+<div class="row mt-4">
+    <div class="col-md-3">
+        <div class="card bg-primary text-white">
+            <div class="card-body">
+                <h5 class="card-title">Total Users</h5>
+                <h2 class="card-text">{{ total_users }}</h2>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card bg-success text-white">
+            <div class="card-body">
+                <h5 class="card-title">Total Family Members</h5>
+                <h2 class="card-text">{{ total_family_members }}</h2>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card bg-info text-white">
+            <div class="card-body">
+                <h5 class="card-title">Verified Members</h5>
+                <h2 class="card-text">{{ total_verified_members }}</h2>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card bg-warning text-white">
+            <div class="card-body">
+                <h5 class="card-title">Pending Verifications</h5>
+                <h2 class="card-text">{{ total_family_members - total_verified_members }}</h2>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row mt-4">
+    <div class="col-md-6">
+        <div class="card">
+            <div class="card-header">
+                <h4>Ration Distribution</h4>
+            </div>
+            <div class="card-body">
+                <p><strong>Total Ration Allocated:</strong> {{ total_ration_allocated }} kg</p>
+                <p><strong>Monthly Ration (Current Month):</strong> {{ monthly_ration }} kg</p>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-6">
+        <div class="card">
+            <div class="card-header">
+                <h4>Quick Actions</h4>
+            </div>
+            <div class="card-body">
+                <a href="{{ url_for('admin_dashboard') }}" class="btn btn-primary me-2">Verify Members</a>
+                <a href="{{ url_for('manage_ration') }}" class="btn btn-success me-2">Manage Ration</a>
+                <a href="{{ url_for('search_user') }}" class="btn btn-info">Search Users</a>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %} 

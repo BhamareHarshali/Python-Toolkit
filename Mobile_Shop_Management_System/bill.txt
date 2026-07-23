@@ -1,0 +1,25 @@
+=============================================
+        📱 MOBILE SHOP BILL 📱
+=============================================
+👤Customer : Harshali
+📱Mobile : Sumsung S24
+📱Mobile No. :7382828289
+📦Quantity : 5
+💰Total    : 1950000
+💳Payment  : UPI
+🎁Gift     : Headphones
+🛡Warranty : 1 Year
+
+
+
+=============================================
+        📱 MOBILE SHOP BILL 📱
+=============================================
+👤Customer : Siya
+📱Mobile : iphone
+📞Mobile No. :8675994533
+📦Quantity : 5
+💰Total    : 425000.0
+💳Payment  : Card
+🎁Gift     : Mobile Cover
+🛡Warranty : 1 Year

@@ -1,0 +1,77 @@
+{% extends "base.html" %}
+{% block content %}
+
+<div class="page-header">
+  <div>
+    <div class="page-title"><i class="fas fa-box-open" style="color:var(--saffron)"></i>My Ration</div>
+    <div class="page-title-sub">Detailed item-wise allocation, collection status, and history.</div>
+  </div>
+  <a href="{{ url_for('ration_collection_centers') }}" class="btn btn-outline btn-sm"><i class="fas fa-store"></i>Centers</a>
+</div>
+
+<div class="section-heading">Current Breakdown</div>
+{% if allocations %}
+<div class="ration-grid mb-4">
+  {% for allocation in allocations %}
+  <div class="ration-card">
+    <div style="display:flex;justify-content:space-between;gap:1rem;align-items:flex-start;">
+      <div>
+        <div class="ration-card-title">{{ allocation.item.name if allocation.item else 'Ration Item' }}</div>
+        <div class="meta">{{ allocation.created_at.strftime('%d %b %Y') }}</div>
+      </div>
+      <span class="badge badge-{{ allocation.status if allocation.status in ['approved', 'pending', 'collected'] else 'rejected' }}">{{ allocation.status|title }}</span>
+    </div>
+    <div class="ration-measure">{{ allocation.quantity }} {{ allocation.item.unit if allocation.item else 'kg' }}</div>
+    <div class="ration-price">Rs. {{ "%.2f"|format(allocation.total_price) }}</div>
+    <div class="meta">
+      <i class="fas fa-store me-1"></i>{{ allocation.collection_center.name if allocation.collection_center else 'Center not assigned' }}
+    </div>
+    {% if allocation.status == 'approved' %}
+      <form method="POST" action="{{ url_for('mark_collected', allocation_id=allocation.id) }}" class="mt-3">
+        <button type="submit" class="btn btn-success btn-sm w-100" onclick="return confirm('Mark this item as received?')">
+          <i class="fas fa-check"></i>Received
+        </button>
+      </form>
+    {% elif allocation.status == 'collected' %}
+      <div class="chip green mt-3"><i class="fas fa-check-circle"></i>Collected {{ allocation.collection_date.strftime('%d %b %Y') if allocation.collection_date else '' }}</div>
+    {% endif %}
+  </div>
+  {% endfor %}
+</div>
+{% else %}
+<div class="empty-state" style="border:1.5px dashed var(--gray-200);border-radius:var(--radius);">
+  <i class="fas fa-box-open" style="color:var(--gray-200);"></i>
+  <p>No ration allocations found.</p>
+</div>
+{% endif %}
+
+<div class="section-heading">Collection History</div>
+<div class="card">
+  {% if collection_history %}
+  <div class="table-wrap" style="border:none;">
+    <table class="table">
+      <thead>
+        <tr><th>Date</th><th>Item</th><th>Quantity</th><th>Center</th><th>Value</th></tr>
+      </thead>
+      <tbody>
+        {% for row in collection_history %}
+        <tr>
+          <td>{{ row.collected_at.strftime('%d %b %Y') }}</td>
+          <td><strong>{{ row.item.name }}</strong></td>
+          <td>{{ row.quantity }} {{ row.item.unit }}</td>
+          <td>{{ row.center.name if row.center else '-' }}</td>
+          <td>Rs. {{ "%.2f"|format(row.total_price) }}</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% else %}
+  <div class="empty-state card-body">
+    <i class="fas fa-clock" style="color:var(--gray-200);"></i>
+    <p>No ration has been collected yet.</p>
+  </div>
+  {% endif %}
+</div>
+
+{% endblock %}

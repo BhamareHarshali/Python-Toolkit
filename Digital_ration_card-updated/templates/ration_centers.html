@@ -1,0 +1,128 @@
+{% extends "base.html" %}
+
+{% block content %}
+<h2>Ration Collection Centers</h2>
+
+{% if pending_allocations %}
+<div class="row mt-4">
+    <div class="col-md-12">
+        <div class="alert alert-info">
+            <h5><i class="fas fa-info-circle me-2"></i>Pending Collections</h5>
+            <p>You have {{ pending_allocations|length }} pending ration allocation(s) to collect. Please visit your nearest collection center.</p>
+        </div>
+    </div>
+</div>
+{% endif %}
+
+<div class="row mt-4">
+    <div class="col-md-12">
+        <div class="card">
+            <div class="card-header">
+                <h4>Available Collection Centers</h4>
+            </div>
+            <div class="card-body">
+                {% if centers %}
+                    <div class="row">
+                        {% for center in centers %}
+                        <div class="col-md-4 mb-4">
+                            <div class="card h-100">
+                                <div class="card-body">
+                                    <h5 class="card-title">{{ center.name }}</h5>
+                                    <p class="card-text">
+                                        <strong><i class="fas fa-map-marker-alt me-2"></i>Address:</strong><br>
+                                        {{ center.address }}
+                                    </p>
+                                    <p class="card-text">
+                                        <strong><i class="fas fa-phone me-2"></i>Contact:</strong> {{ center.contact_number }}<br>
+                                        <strong><i class="fas fa-user me-2"></i>In-charge:</strong> {{ center.in_charge }}<br>
+                                        <strong><i class="fas fa-clock me-2"></i>Working Hours:</strong> {{ center.working_hours }}
+                                    </p>
+                                </div>
+                                <div class="card-footer">
+                                    <div class="d-grid gap-2">
+                                        <a href="{{ url_for('check_center_stock', center_id=center.id) }}" 
+                                           class="btn btn-primary">
+                                            <i class="fas fa-box-open me-2"></i>Check Stock
+                                        </a>
+                                        <a href="https://maps.google.com/?q={{ center.address|urlencode }}" 
+                                           target="_blank" class="btn btn-info">
+                                            <i class="fas fa-directions me-2"></i>Get Directions
+                                        </a>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        {% endfor %}
+                    </div>
+                {% else %}
+                    <div class="alert alert-warning">
+                        <i class="fas fa-exclamation-triangle me-2"></i>No collection centers available in your area.
+                    </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row mt-4">
+    <div class="col-md-12">
+        <div class="card">
+            <div class="card-header">
+                <h4>Important Information</h4>
+            </div>
+            <div class="card-body">
+                <div class="alert alert-info">
+                    <h5><i class="fas fa-clipboard-list me-2"></i>Collection Guidelines:</h5>
+                    <ul class="list-unstyled">
+                        <li><i class="fas fa-check-circle me-2"></i>Bring your ration card and Aadhar card for verification</li>
+                        <li><i class="fas fa-check-circle me-2"></i>Check your allocation status before visiting the center</li>
+                        <li><i class="fas fa-check-circle me-2"></i>Collection is only possible during working hours</li>
+                        <li><i class="fas fa-check-circle me-2"></i>Check stock availability before visiting</li>
+                        <li><i class="fas fa-check-circle me-2"></i>Consider scheduling your collection to avoid waiting</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+{% if pending_allocations %}
+<div class="row mt-4">
+    <div class="col-md-12">
+        <div class="card">
+            <div class="card-header">
+                <h4>Your Pending Collections</h4>
+            </div>
+            <div class="card-body">
+                <div class="table-responsive">
+                    <table class="table">
+                        <thead>
+                            <tr>
+                                <th>Allocation Date</th>
+                                <th>Quantity</th>
+                                <th>Category</th>
+                                <th>Valid Until</th>
+                                <th>Status</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for allocation in pending_allocations %}
+                            <tr>
+                                <td>{{ allocation.created_at.strftime('%Y-%m-%d') }}</td>
+                                <td>{{ allocation.quantity }} kg</td>
+                                <td>{{ allocation.category.name if allocation.category else 'General' }}</td>
+                                <td>{{ (allocation.created_at + timedelta(days=30)).strftime('%Y-%m-%d') }}</td>
+                                <td>
+                                    <span class="badge bg-warning">Pending Collection</span>
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endif %}
+{% endblock %} 

@@ -1,0 +1,4 @@
+Customer       Mobile No      Mobile_ID   Quantity  Gift                Warranty    Date
+-----------------------------------------------------------------------------------------------
+Harshali       9356771915     101         1         Charger             1 Year      18-07-2026
+Yash           9875374931     102         1         Smart Watch         1 Year      18-07-2026

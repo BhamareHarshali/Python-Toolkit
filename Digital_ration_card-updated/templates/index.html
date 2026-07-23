@@ -1,0 +1,41 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="hero">
+  <div class="hero-title"><i class="fas fa-store-alt me-2" style="color:var(--saffron)"></i>Digital Ration Card System</div>
+  <p class="hero-sub">A transparent, efficient, and paperless system for managing Public Distribution System (PDS) benefits for every eligible Indian family.</p>
+  <div class="hero-actions">
+    <a href="{{ url_for('register') }}" class="btn btn-saffron btn-lg"><i class="fas fa-user-plus"></i>Get Your Ration Card</a>
+    <a href="{{ url_for('login') }}" class="btn" style="background:rgba(255,255,255,0.15);color:white;"><i class="fas fa-sign-in-alt"></i>Login</a>
+  </div>
+</div>
+
+<div class="row g-3">
+  <div class="col-md-4">
+    <div class="stat-card">
+      <div class="stat-icon saffron"><i class="fas fa-id-card"></i></div>
+      <div>
+        <div class="stat-label">Digital First</div>
+        <div style="font-size:0.9rem;color:var(--gray-700);margin-top:0.25rem;">No paperwork. Register online, get verified, and collect your ration digitally.</div>
+      </div>
+    </div>
+  </div>
+  <div class="col-md-4">
+    <div class="stat-card">
+      <div class="stat-icon green"><i class="fas fa-shield-alt"></i></div>
+      <div>
+        <div class="stat-label">Aadhar Verified</div>
+        <div style="font-size:0.9rem;color:var(--gray-700);margin-top:0.25rem;">Every family member is verified using their 12-digit Aadhar number to eliminate duplicates.</div>
+      </div>
+    </div>
+  </div>
+  <div class="col-md-4">
+    <div class="stat-card">
+      <div class="stat-icon navy"><i class="fas fa-chart-line"></i></div>
+      <div>
+        <div class="stat-label">Full Transparency</div>
+        <div style="font-size:0.9rem;color:var(--gray-700);margin-top:0.25rem;">Track stock, allocations, and collection history in real time from any device.</div>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

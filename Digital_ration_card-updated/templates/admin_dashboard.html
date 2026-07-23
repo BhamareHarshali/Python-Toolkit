@@ -1,0 +1,43 @@
+{% extends "base.html" %}
+
+{% block content %}
+<h2>Admin Dashboard</h2>
+
+<div class="card mt-4">
+    <div class="card-header">
+        <h4>Pending Verifications</h4>
+    </div>
+    <div class="card-body">
+        {% if unverified_members %}
+            <table class="table">
+                <thead>
+                    <tr>
+                        <th>Name</th>
+                        <th>Aadhar Number</th>
+                        <th>Family Head</th>
+                        <th>Action</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for member in unverified_members %}
+                    <tr>
+                        <td>{{ member.name }}</td>
+                        <td>{{ member.aadhar_number }}</td>
+                        <td>{{ member.user.username }}</td>
+                        <td>
+                            <a href="{{ url_for('verify_member', member_id=member.id) }}" 
+                               class="btn btn-success btn-sm"
+                               onclick="return confirm('Are you sure you want to verify this member?')">
+                                Verify
+                            </a>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        {% else %}
+            <p>No pending verifications.</p>
+        {% endif %}
+    </div>
+</div>
+{% endblock %} 

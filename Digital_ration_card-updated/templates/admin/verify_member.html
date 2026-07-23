@@ -1,0 +1,89 @@
+{% extends "base.html" %}
+{% block content %}
+
+<div class="page-header">
+  <a href="{{ url_for('admin_dashboard') }}" class="btn btn-outline btn-sm"><i class="fas fa-arrow-left"></i>Back</a>
+  <div class="page-title"><i class="fas fa-user-check" style="color:var(--saffron)"></i>Verify Member</div>
+</div>
+
+<div class="row g-4">
+  <div class="col-md-5">
+    <div class="card">
+      <div class="card-header"><i class="fas fa-id-card" style="color:var(--navy)"></i>Member Details</div>
+      <div class="card-body">
+        <table style="width:100%;font-size:0.9rem;">
+          <tr><td style="color:var(--gray-600);padding:0.4rem 0;width:40%;">Name</td><td><strong>{{ member.name }}</strong></td></tr>
+          <tr><td style="color:var(--gray-600);padding:0.4rem 0;">Aadhar No.</td><td style="font-family:monospace;font-size:0.88rem;">{{ member.aadhar_number }}</td></tr>
+          <tr><td style="color:var(--gray-600);padding:0.4rem 0;">Family Head</td><td><strong>{{ member.user.username }}</strong></td></tr>
+          <tr><td style="color:var(--gray-600);padding:0.4rem 0;">Submitted</td><td>{{ member.created_at.strftime('%d %b %Y') }}</td></tr>
+          {% if member.gender %}<tr><td style="color:var(--gray-600);padding:0.4rem 0;">Gender</td><td>{{ member.gender }}</td></tr>{% endif %}
+          {% if member.relationship %}<tr><td style="color:var(--gray-600);padding:0.4rem 0;">Relation</td><td>{{ member.relationship }}</td></tr>{% endif %}
+          {% if member.income %}<tr><td style="color:var(--gray-600);padding:0.4rem 0;">Income</td><td>₹{{ member.income }}/year</td></tr>{% endif %}
+        </table>
+
+        <!-- Family context -->
+        {% set family_count = member.user.family_members|length %}
+        {% set verified_count = member.user.family_members|selectattr('is_verified')|list|length %}
+        <div style="background:var(--off-white);border-radius:8px;padding:0.75rem;margin-top:1rem;">
+          <div style="font-size:0.78rem;font-weight:700;color:var(--gray-400);text-transform:uppercase;margin-bottom:0.35rem;">Family Context</div>
+          <div style="font-size:0.88rem;">{{ family_count }} member{{ 's' if family_count != 1 else '' }} total, {{ verified_count }} already verified</div>
+          <div style="font-size:0.8rem;color:var(--gray-600);margin-top:0.2rem;">Verifying this member will make it {{ verified_count + 1 }} verified.</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="col-md-7">
+    <!-- Verify Form -->
+    <div class="card mb-3">
+      <div class="card-header green"><i class="fas fa-check-circle"></i>Approve Verification</div>
+      <div class="card-body">
+        <form method="POST">
+          <input type="hidden" name="action" value="verify">
+          <div class="form-group">
+            <label class="form-label">Ration Category</label>
+            <select class="form-select" name="category_id" required>
+              <option value="">Select Category</option>
+              {% for cat in categories %}
+                <option value="{{ cat.id }}">{{ cat.name }} — {{ cat.monthly_limit }}kg/person @ ₹{{ cat.price_per_kg }}/kg</option>
+              {% endfor %}
+            </select>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Assign Collection Center</label>
+            <select class="form-select" name="center_id">
+              <option value="">No preference</option>
+              {% for center in centers %}
+                <option value="{{ center.id }}">{{ center.name }} — {{ center.address }}</option>
+              {% endfor %}
+            </select>
+          </div>
+          <div class="alert alert-info" style="font-size:0.82rem;">
+            <i class="fas fa-info-circle"></i>
+            Ration allocation will be auto-calculated based on <strong>number of verified members × category monthly limit</strong>.
+          </div>
+          <button type="submit" class="btn btn-success w-100"><i class="fas fa-check-circle"></i>Verify Member & Update Allocation</button>
+        </form>
+      </div>
+    </div>
+
+    <!-- Reject Form -->
+    <div class="card">
+      <div class="card-header danger"><i class="fas fa-times-circle"></i>Reject Verification</div>
+      <div class="card-body">
+        <form method="POST">
+          <input type="hidden" name="action" value="reject">
+          <div class="form-group">
+            <label class="form-label">Reason for Rejection</label>
+            <textarea class="form-control" name="rejection_reason" rows="3" required placeholder="e.g. Invalid Aadhar, duplicate entry, document mismatch..."></textarea>
+          </div>
+          <button type="submit" class="btn btn-danger w-100" onclick="return confirm('Are you sure you want to reject this member?')">
+            <i class="fas fa-times"></i>Reject Member
+          </button>
+        </form>
+      </div>
+    </div>
+  </div>
+</div>
+
+{% endblock %}

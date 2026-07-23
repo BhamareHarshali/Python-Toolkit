@@ -1,0 +1,96 @@
+{% extends "base.html" %}
+{% block content %}
+
+<div class="page-header">
+  <div>
+    <div class="page-title"><i class="fas fa-file-chart-column" style="color:var(--saffron)"></i>Reports</div>
+    <div class="page-title-sub">Analytics, category performance, monthly trends, and collection status.</div>
+  </div>
+  <form method="POST" action="{{ url_for('generate_report') }}">
+    <button type="submit" class="btn btn-primary btn-sm"><i class="fas fa-file-export"></i>Generate Report</button>
+  </form>
+</div>
+
+<div class="row g-3 mb-4">
+  <div class="col-6 col-lg-3">
+    <div class="stat-card"><div class="stat-icon navy"><i class="fas fa-users"></i></div><div><div class="stat-label">Families</div><div class="stat-value">{{ total_users }}</div></div></div>
+  </div>
+  <div class="col-6 col-lg-3">
+    <div class="stat-card"><div class="stat-icon green"><i class="fas fa-user-check"></i></div><div><div class="stat-label">Verified Members</div><div class="stat-value">{{ total_verified_members }}</div></div></div>
+  </div>
+  <div class="col-6 col-lg-3">
+    <div class="stat-card"><div class="stat-icon saffron"><i class="fas fa-check-double"></i></div><div><div class="stat-label">Collected</div><div class="stat-value">{{ total_collected }}</div><div class="stat-sub">{{ total_approved }} approved</div></div></div>
+  </div>
+  <div class="col-6 col-lg-3">
+    <div class="stat-card"><div class="stat-icon navy"><i class="fas fa-rupee-sign"></i></div><div><div class="stat-label">Stock Value</div><div class="stat-value" style="font-size:1.35rem;">Rs. {{ "%.0f"|format(stock_value) }}</div></div></div>
+  </div>
+</div>
+
+<div class="row g-4">
+  <div class="col-lg-7">
+    <div class="section-heading">Category Statistics</div>
+    <div class="card">
+      {% if category_stats %}
+      <div class="table-wrap" style="border:none;">
+        <table class="table">
+          <thead><tr><th>Category</th><th>Members</th><th>Allocated</th><th>Estimated Value</th></tr></thead>
+          <tbody>
+            {% for stat in category_stats %}
+            <tr>
+              <td><strong>{{ stat.name }}</strong></td>
+              <td>{{ stat.member_count or 0 }}</td>
+              <td>{{ (stat.total_allocated or 0)|round(1) }} kg</td>
+              <td>Rs. {{ "%.2f"|format((stat.total_allocated or 0) * stat.price_per_kg) }}</td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+      {% else %}
+      <div class="empty-state card-body"><i class="fas fa-chart-pie" style="color:var(--gray-200)"></i><p>No category statistics available.</p></div>
+      {% endif %}
+    </div>
+  </div>
+
+  <div class="col-lg-5">
+    <div class="section-heading">Collection Status</div>
+    <div class="family-card">
+      {% set total_status = total_collected + total_approved + total_pending %}
+      {% set collected_pct = ((total_collected / total_status) * 100) if total_status else 0 %}
+      <div class="ration-card-title">Distribution Completion</div>
+      <div class="ration-measure">{{ "%.0f"|format(collected_pct) }}%</div>
+      <div class="progress-bar-wrap mb-3">
+        <div class="progress-fill" style="width:{{ collected_pct }}%;"></div>
+      </div>
+      <div class="info-chips">
+        <span class="chip green">{{ total_collected }} collected</span>
+        <span class="chip navy">{{ total_approved }} approved</span>
+        <span class="chip saffron">{{ total_pending }} pending</span>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="section-heading">Monthly Trends</div>
+<div class="card">
+  {% if monthly_trends %}
+  <div class="table-wrap" style="border:none;">
+    <table class="table">
+      <thead><tr><th>Category</th><th>This Month Quantity</th><th>This Month Value</th></tr></thead>
+      <tbody>
+        {% for trend in monthly_trends %}
+        <tr>
+          <td><strong>{{ trend.name }}</strong></td>
+          <td>{{ (trend.monthly_quantity or 0)|round(1) }} kg</td>
+          <td>Rs. {{ "%.2f"|format(trend.monthly_value or 0) }}</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% else %}
+  <div class="empty-state card-body"><i class="fas fa-chart-line" style="color:var(--gray-200)"></i><p>No monthly allocation trends yet.</p></div>
+  {% endif %}
+</div>
+
+{% endblock %}

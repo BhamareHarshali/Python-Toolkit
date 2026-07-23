@@ -1,0 +1,71 @@
+{% extends "base.html" %}
+
+{% block content %}
+<h2>Notifications</h2>
+
+<div class="row mt-4">
+    <div class="col-md-12">
+        <div class="card">
+            <div class="card-header">
+                <h4>Your Notifications</h4>
+            </div>
+            <div class="card-body">
+                {% if current_user.notifications %}
+                    <div class="list-group">
+                        {% for notification in current_user.notifications|sort(attribute='timestamp', reverse=true) %}
+                            <div class="list-group-item list-group-item-action {% if not notification.is_read %}active{% endif %}">
+                                <div class="d-flex w-100 justify-content-between">
+                                    <h5 class="mb-1">{{ notification.title }}</h5>
+                                    <small>{{ notification.timestamp.strftime('%Y-%m-%d %H:%M') }}</small>
+                                </div>
+                                <p class="mb-1">{{ notification.message }}</p>
+                                <small>
+                                    Type: 
+                                    {% if notification.notification_type == 'verification' %}
+                                        <span class="badge bg-success">Verification</span>
+                                    {% elif notification.notification_type == 'allocation' %}
+                                        <span class="badge bg-primary">Allocation</span>
+                                    {% elif notification.notification_type == 'collection' %}
+                                        <span class="badge bg-info">Collection</span>
+                                    {% else %}
+                                        <span class="badge bg-secondary">General</span>
+                                    {% endif %}
+                                </small>
+                            </div>
+                        {% endfor %}
+                    </div>
+                {% else %}
+                    <p>No notifications to display.</p>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row mt-4">
+    <div class="col-md-12">
+        <div class="card">
+            <div class="card-header">
+                <h4>Notification Settings</h4>
+            </div>
+            <div class="card-body">
+                <form method="POST" action="{{ url_for('update_notification_settings') }}">
+                    <div class="form-check mb-3">
+                        <input class="form-check-input" type="checkbox" id="email_notifications" name="email_notifications" checked>
+                        <label class="form-check-label" for="email_notifications">
+                            Receive email notifications
+                        </label>
+                    </div>
+                    <div class="form-check mb-3">
+                        <input class="form-check-input" type="checkbox" id="sms_notifications" name="sms_notifications" checked>
+                        <label class="form-check-label" for="sms_notifications">
+                            Receive SMS notifications
+                        </label>
+                    </div>
+                    <button type="submit" class="btn btn-primary">Save Settings</button>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %} 

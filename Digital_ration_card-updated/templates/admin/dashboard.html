@@ -1,0 +1,179 @@
+{% extends "base.html" %}
+{% block content %}
+
+<div class="page-header">
+  <div>
+    <div class="page-title"><i class="fas fa-tachometer-alt" style="color:var(--saffron)"></i>Admin Dashboard</div>
+    <div class="page-title-sub">Hardcoded admin login: ID <strong>admin</strong>, password <strong>admin123</strong></div>
+  </div>
+  <div class="btn-group">
+    <a href="{{ url_for('admin_reports') }}" class="btn btn-outline btn-sm"><i class="fas fa-file-alt"></i>Reports</a>
+    <a href="{{ url_for('stock_management') }}" class="btn btn-primary btn-sm"><i class="fas fa-warehouse"></i>Stock</a>
+  </div>
+</div>
+
+<div class="quick-nav">
+  <a href="{{ url_for('admin_statistics') }}"><i class="fas fa-chart-bar"></i>Statistics</a>
+  <a href="{{ url_for('manage_categories') }}"><i class="fas fa-tags"></i>Categories</a>
+  <a href="{{ url_for('manage_items') }}"><i class="fas fa-box"></i>Items</a>
+  <a href="{{ url_for('stock_management') }}"><i class="fas fa-warehouse"></i>Stock</a>
+  <a href="{{ url_for('manage_collection_centers') }}"><i class="fas fa-store"></i>Centers</a>
+  <a href="{{ url_for('search_user') }}"><i class="fas fa-search"></i>Search Users</a>
+</div>
+
+<div class="row g-3 mb-4">
+  <div class="col-6 col-lg-3">
+    <div class="stat-card">
+      <div class="stat-icon navy"><i class="fas fa-users"></i></div>
+      <div><div class="stat-label">Families</div><div class="stat-value">{{ total_users }}</div><div class="stat-sub">Registered users</div></div>
+    </div>
+  </div>
+  <div class="col-6 col-lg-3">
+    <div class="stat-card">
+      <div class="stat-icon green"><i class="fas fa-user-check"></i></div>
+      <div><div class="stat-label">Verified Members</div><div class="stat-value">{{ verified_members }}</div><div class="stat-sub">of {{ total_members }} total</div></div>
+    </div>
+  </div>
+  <div class="col-6 col-lg-3">
+    <div class="stat-card">
+      <div class="stat-icon saffron"><i class="fas fa-weight"></i></div>
+      <div><div class="stat-label">Allocated</div><div class="stat-value">{{ total_allocated|round(1) }}<span style="font-size:1rem"> kg</span></div><div class="stat-sub">Across all items</div></div>
+    </div>
+  </div>
+  <div class="col-6 col-lg-3">
+    <div class="stat-card">
+      <div class="stat-icon {% if low_stock_items %}danger{% else %}green{% endif %}"><i class="fas fa-exclamation-triangle"></i></div>
+      <div><div class="stat-label">Low Stock</div><div class="stat-value">{{ low_stock_items|length }}</div><div class="stat-sub">Below 50 units</div></div>
+    </div>
+  </div>
+</div>
+
+{% if low_stock_items %}
+<div class="alert alert-danger mb-4">
+  <i class="fas fa-exclamation-triangle"></i>
+  <div>
+    <strong>Low stock:</strong>
+    {% for item in low_stock_items %}
+      <span class="low-stock-pill ms-1">{{ item.name }}: {{ item.stock_quantity }} {{ item.unit }}</span>
+    {% endfor %}
+  </div>
+</div>
+{% endif %}
+
+{% if unverified_members %}
+<div class="section-heading">Pending Verifications ({{ unverified_members|length }})</div>
+<div class="card mb-4">
+  <div class="card-header warning"><i class="fas fa-user-clock"></i>Awaiting Admin Verification</div>
+  <div class="table-wrap" style="border:none;">
+    <table class="table">
+      <thead>
+        <tr><th>Member</th><th>Aadhar</th><th>Family Head</th><th>Submitted</th><th>Action</th></tr>
+      </thead>
+      <tbody>
+        {% for member in unverified_members %}
+        <tr>
+          <td><strong>{{ member.name }}</strong></td>
+          <td>{{ member.aadhar_number[:4] }}XXXX{{ member.aadhar_number[-4:] }}</td>
+          <td>{{ member.user.username }}</td>
+          <td>{{ member.created_at.strftime('%d %b %Y') }}</td>
+          <td>
+            <a href="{{ url_for('verify_member_enhanced', member_id=member.id) }}" class="btn btn-success btn-sm">
+              <i class="fas fa-check"></i>Verify
+            </a>
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endif %}
+
+<div class="section-heading">Family Ration Cards ({{ family_summaries|length }})</div>
+{% if family_summaries %}
+<div class="row g-3">
+  {% for family in family_summaries %}
+  {% set first_allocation = family.allocations[0] if family.allocations else none %}
+  <div class="col-md-6 col-xl-4">
+    <div class="family-card">
+      <div style="display:flex;justify-content:space-between;gap:1rem;align-items:flex-start;">
+        <div>
+          <div class="head-name">{{ family.user.username }}</div>
+          <div class="meta">Family Head &middot; {{ family.user.email }}</div>
+        </div>
+        <span class="badge badge-approved">{{ family.verified_members|length }} verified</span>
+      </div>
+      <div class="info-chips">
+        <span class="chip saffron"><i class="fas fa-weight"></i>{{ family.total_quantity|round(1) }} kg</span>
+        <span class="chip navy"><i class="fas fa-box"></i>{{ family.allocations|length }} items</span>
+        {% if first_allocation and first_allocation.collection_center %}
+          <span class="chip green"><i class="fas fa-store"></i>{{ first_allocation.collection_center.name }}</span>
+        {% else %}
+          <span class="chip"><i class="fas fa-map-marker-alt"></i>No center</span>
+        {% endif %}
+      </div>
+      <div class="btn-group">
+        <button type="button" class="btn btn-outline btn-sm" data-bs-toggle="modal" data-bs-target="#familyModal{{ family.user.id }}">
+          <i class="fas fa-eye"></i>View Details
+        </button>
+      </div>
+      {% if first_allocation %}
+      <form method="POST" action="{{ url_for('assign_center', allocation_id=first_allocation.id) }}" style="display:flex;gap:0.5rem;margin-top:0.8rem;">
+        <select name="center_id" class="form-select form-select-sm" required>
+          <option value="">Assign center...</option>
+          {% for center in collection_centers %}
+            <option value="{{ center.id }}" {% if first_allocation.collection_center_id == center.id %}selected{% endif %}>{{ center.name }}</option>
+          {% endfor %}
+        </select>
+        <button type="submit" class="btn btn-primary btn-sm"><i class="fas fa-map-marker-alt"></i>Assign</button>
+      </form>
+      {% endif %}
+    </div>
+  </div>
+
+  <div class="modal fade" id="familyModal{{ family.user.id }}" tabindex="-1">
+    <div class="modal-dialog modal-lg">
+      <div class="modal-content">
+        <div class="modal-header">
+          <h5 class="modal-title">{{ family.user.username }} - Family Details</h5>
+          <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+        </div>
+        <div class="modal-body">
+          <div class="section-heading" style="margin-top:0;">Verified Members</div>
+          <div class="info-chips">
+            {% for member in family.verified_members %}
+              <span class="chip green">{{ member.name }}{% if member.category %} - {{ member.category.name }}{% endif %}</span>
+            {% else %}
+              <span class="chip">No verified members</span>
+            {% endfor %}
+          </div>
+          <div class="section-heading">Item Breakdown</div>
+          <div class="table-wrap">
+            <table class="table">
+              <thead><tr><th>Item</th><th>Quantity</th><th>Status</th><th>Center</th></tr></thead>
+              <tbody>
+                {% for allocation in family.allocations %}
+                <tr>
+                  <td><strong>{{ allocation.item.name }}</strong></td>
+                  <td>{{ allocation.quantity }} {{ allocation.item.unit }}</td>
+                  <td><span class="badge badge-{{ allocation.status if allocation.status in ['approved', 'pending', 'collected'] else 'rejected' }}">{{ allocation.status|title }}</span></td>
+                  <td>{{ allocation.collection_center.name if allocation.collection_center else '-' }}</td>
+                </tr>
+                {% endfor %}
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+  {% endfor %}
+</div>
+{% else %}
+<div class="empty-state" style="border:1.5px dashed var(--gray-200);border-radius:var(--radius);">
+  <i class="fas fa-users" style="color:var(--gray-200);"></i>
+  <p>No verified family allocations yet.</p>
+</div>
+{% endif %}
+
+{% endblock %}

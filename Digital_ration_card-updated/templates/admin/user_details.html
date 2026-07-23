@@ -1,0 +1,131 @@
+{% extends "base.html" %}
+
+{% block content %}
+<h2>User Details</h2>
+
+<div class="row mt-4">
+    <div class="col-md-4">
+        <div class="card">
+            <div class="card-header">
+                <h4>Basic Information</h4>
+            </div>
+            <div class="card-body">
+                <p><strong>Username:</strong> {{ user.username }}</p>
+                <p><strong>Email:</strong> {{ user.email }}</p>
+                <p><strong>Phone:</strong> {{ user.phone_number }}</p>
+                <p><strong>Address:</strong> {{ user.address }}</p>
+                <p><strong>Account Type:</strong> 
+                    {% if user.is_admin %}
+                        <span class="badge bg-danger">Admin</span>
+                    {% else %}
+                        <span class="badge bg-primary">Regular User</span>
+                    {% endif %}
+                </p>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-md-8">
+        <div class="card">
+            <div class="card-header">
+                <h4>Family Members</h4>
+            </div>
+            <div class="card-body">
+                {% if user.family_members %}
+                    <table class="table">
+                        <thead>
+                            <tr>
+                                <th>Name</th>
+                                <th>Aadhar Number</th>
+                                <th>Category</th>
+                                <th>Status</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for member in user.family_members %}
+                            <tr>
+                                <td>{{ member.name }}</td>
+                                <td>{{ member.aadhar_number }}</td>
+                                <td>
+                                    {% if member.category %}
+                                        {{ member.category.name }}
+                                    {% else %}
+                                        Not Assigned
+                                    {% endif %}
+                                </td>
+                                <td>
+                                    {% if member.is_verified %}
+                                        <span class="badge bg-success">Verified</span>
+                                    {% else %}
+                                        <span class="badge bg-warning">Pending</span>
+                                    {% endif %}
+                                </td>
+                                <td>
+                                    {% if not member.is_verified %}
+                                        <a href="{{ url_for('verify_member', member_id=member.id) }}" 
+                                           class="btn btn-sm btn-success">Verify</a>
+                                    {% endif %}
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                {% else %}
+                    <p>No family members added.</p>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row mt-4">
+    <div class="col-md-12">
+        <div class="card">
+            <div class="card-header">
+                <h4>Ration History</h4>
+            </div>
+            <div class="card-body">
+                {% if user.ration_allocations %}
+                    <table class="table">
+                        <thead>
+                            <tr>
+                                <th>Date</th>
+                                <th>Quantity</th>
+                                <th>Collection Center</th>
+                                <th>Status</th>
+                                <th>Collection Date</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for allocation in user.ration_allocations %}
+                            <tr>
+                                <td>{{ allocation.allocation_date.strftime('%Y-%m-%d') }}</td>
+                                <td>{{ allocation.quantity }} kg</td>
+                                <td>{{ allocation.collection_center.name if allocation.collection_center else 'Not Assigned' }}</td>
+                                <td>
+                                    {% if allocation.is_collected %}
+                                        <span class="badge bg-success">Collected</span>
+                                    {% else %}
+                                        <span class="badge bg-warning">Pending</span>
+                                    {% endif %}
+                                </td>
+                                <td>
+                                    {% if allocation.collection_date %}
+                                        {{ allocation.collection_date.strftime('%Y-%m-%d') }}
+                                    {% else %}
+                                        -
+                                    {% endif %}
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                {% else %}
+                    <p>No ration history available.</p>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %} 

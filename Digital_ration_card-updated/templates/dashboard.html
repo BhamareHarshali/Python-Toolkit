@@ -1,0 +1,196 @@
+{% extends "base.html" %}
+{% block content %}
+
+{% set verified_members = family_members | selectattr('is_verified') | list %}
+{% set pending_members = family_members | rejectattr('is_verified') | list %}
+{% set active_count = namespace(v=0) %}
+{% for a in allocations %}
+  {% if a.status in ['approved', 'pending'] %}
+    {% set active_count.v = active_count.v + 1 %}
+  {% endif %}
+{% endfor %}
+
+<div class="page-header">
+  <div>
+    <div class="page-title"><i class="fas fa-home" style="color:var(--saffron)"></i>My Dashboard</div>
+    <div class="page-title-sub">Welcome, {{ current_user.username }} &middot; {{ current_user.email }}</div>
+  </div>
+  <div class="btn-group">
+    <a href="{{ url_for('check_ration') }}" class="btn btn-outline btn-sm"><i class="fas fa-box-open"></i>My Ration</a>
+    <a href="{{ url_for('add_family_member') }}" class="btn btn-primary btn-sm"><i class="fas fa-user-plus"></i>Add Member</a>
+  </div>
+</div>
+
+<div class="row g-3 mb-4">
+  <div class="col-6 col-lg-3">
+    <div class="stat-card">
+      <div class="stat-icon navy"><i class="fas fa-users"></i></div>
+      <div>
+        <div class="stat-label">Members</div>
+        <div class="stat-value">{{ family_members|length }}</div>
+        <div class="stat-sub">{{ verified_count }} verified</div>
+      </div>
+    </div>
+  </div>
+  <div class="col-6 col-lg-3">
+    <div class="stat-card">
+      <div class="stat-icon saffron"><i class="fas fa-weight"></i></div>
+      <div>
+        <div class="stat-label">Total Ration</div>
+        <div class="stat-value">{{ total_ration|round(1) }}<span style="font-size:1rem"> kg</span></div>
+        <div class="stat-sub">Approved and collected</div>
+      </div>
+    </div>
+  </div>
+  <div class="col-6 col-lg-3">
+    <div class="stat-card">
+      <div class="stat-icon green"><i class="fas fa-box"></i></div>
+      <div>
+        <div class="stat-label">Items</div>
+        <div class="stat-value">{{ active_count.v }}</div>
+        <div class="stat-sub">Ready or pending</div>
+      </div>
+    </div>
+  </div>
+  <div class="col-6 col-lg-3">
+    <div class="stat-card">
+      <div class="stat-icon navy"><i class="fas fa-store"></i></div>
+      <div>
+        <div class="stat-label">Center</div>
+        {% set ns = namespace(name='Not assigned') %}
+        {% for a in allocations %}
+          {% if a.collection_center and ns.name == 'Not assigned' %}
+            {% set ns.name = a.collection_center.name %}
+          {% endif %}
+        {% endfor %}
+        <div style="font-size:0.9rem;font-weight:700;color:var(--navy);line-height:1.3">{{ ns.name }}</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="row g-4">
+  <div class="col-lg-5">
+    <div class="section-heading">Family Summary</div>
+    <div class="family-card">
+      <div style="display:flex;justify-content:space-between;gap:1rem;align-items:flex-start;">
+        <div>
+          <div class="head-name">{{ current_user.username }}</div>
+          <div class="meta">Family Head &middot; {{ current_user.phone_number or 'Phone not added' }}</div>
+        </div>
+        <span class="badge badge-approved">{{ family_members|length }} members</span>
+      </div>
+      <div class="info-chips">
+        <span class="chip green"><i class="fas fa-user-check"></i>{{ verified_members|length }} verified</span>
+        <span class="chip saffron"><i class="fas fa-clock"></i>{{ pending_members|length }} pending</span>
+        <span class="chip navy"><i class="fas fa-weight"></i>{{ total_ration|round(1) }} kg total</span>
+      </div>
+      <button type="button" class="btn btn-outline btn-sm" data-bs-toggle="modal" data-bs-target="#familyDetailsModal">
+        <i class="fas fa-eye"></i>View Details
+      </button>
+    </div>
+
+    {% if collection_history %}
+    <div class="section-heading mt-4">Recent Collection History</div>
+    <div class="card">
+      <div class="table-wrap" style="border:none;">
+        <table class="table">
+          <thead>
+            <tr><th>Item</th><th>Quantity</th><th>Date</th></tr>
+          </thead>
+          <tbody>
+            {% for h in collection_history %}
+            <tr>
+              <td><strong>{{ h.item.name }}</strong></td>
+              <td>{{ h.quantity }} {{ h.item.unit }}</td>
+              <td>{{ h.collected_at.strftime('%d %b %Y') }}</td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+    {% endif %}
+  </div>
+
+  <div class="col-lg-7">
+    <div class="section-heading">Ration Breakdown</div>
+    {% if allocations %}
+      <div class="ration-grid">
+        {% for allocation in allocations %}
+        <div class="ration-card">
+          <div style="display:flex;justify-content:space-between;gap:1rem;align-items:flex-start;">
+            <div>
+              <div class="ration-card-title">{{ allocation.item.name if allocation.item else 'Ration Item' }}</div>
+              <div class="meta">{{ allocation.created_at.strftime('%d %b %Y') }}</div>
+            </div>
+            <span class="badge badge-{{ allocation.status if allocation.status in ['approved', 'collected', 'pending'] else 'rejected' }}">{{ allocation.status|title }}</span>
+          </div>
+          <div class="ration-measure">{{ allocation.quantity }} {{ allocation.item.unit if allocation.item else 'kg' }}</div>
+          <div class="ration-price">Rs. {{ "%.2f"|format(allocation.total_price) }}</div>
+          {% if allocation.collection_center %}
+            <div class="meta"><i class="fas fa-store me-1"></i>{{ allocation.collection_center.name }}</div>
+          {% endif %}
+          {% if allocation.status == 'approved' %}
+            <form method="POST" action="{{ url_for('mark_collected', allocation_id=allocation.id) }}" class="mt-3">
+              <button type="submit" class="btn btn-success btn-sm w-100" onclick="return confirm('Mark this item as received?')">
+                <i class="fas fa-check"></i>Received
+              </button>
+            </form>
+          {% elif allocation.status == 'collected' %}
+            <div class="chip green mt-3"><i class="fas fa-check-circle"></i>Collected {{ allocation.collection_date.strftime('%d %b %Y') if allocation.collection_date else '' }}</div>
+          {% endif %}
+        </div>
+        {% endfor %}
+      </div>
+    {% else %}
+      <div class="empty-state" style="border:1.5px dashed var(--gray-200);border-radius:var(--radius);">
+        <i class="fas fa-box-open" style="color:var(--gray-200);"></i>
+        <p>No ration allocated yet. Add members and wait for admin verification.</p>
+      </div>
+    {% endif %}
+  </div>
+</div>
+
+<div class="modal fade" id="familyDetailsModal" tabindex="-1">
+  <div class="modal-dialog modal-lg">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h5 class="modal-title"><i class="fas fa-users me-2"></i>Full Family Information</h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+      </div>
+      <div class="modal-body">
+        {% if family_members %}
+        <div class="table-wrap">
+          <table class="table">
+            <thead>
+              <tr><th>Name</th><th>Aadhar</th><th>Status</th><th>Category</th><th>Verified On</th></tr>
+            </thead>
+            <tbody>
+              {% for member in family_members %}
+              <tr>
+                <td><strong>{{ member.name }}</strong></td>
+                <td>{{ member.aadhar_number[:4] }}XXXX{{ member.aadhar_number[-4:] }}</td>
+                <td>
+                  {% if member.is_verified %}
+                    <span class="badge badge-verified">Verified</span>
+                  {% else %}
+                    <span class="badge badge-pending">Pending</span>
+                  {% endif %}
+                </td>
+                <td>{{ member.category.name if member.category else '-' }}</td>
+                <td>{{ member.verification_date.strftime('%d %b %Y') if member.verification_date else '-' }}</td>
+              </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+        {% else %}
+          <div class="empty-state"><i class="fas fa-user-plus"></i><p>No family members added yet.</p></div>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+</div>
+
+{% endblock %}
