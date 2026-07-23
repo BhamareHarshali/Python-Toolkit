@@ -169,7 +169,7 @@ Run the desired project according to its documentation.
 # 🤝 Connect With Me
 
 - GitHub: https://github.com/BhamareHarshali
-- LinkedIn: *(Add your LinkedIn URL here)*
+- LinkedIn: https://www.linkedin.com/in/harshalibhamare
 
 ---
 
