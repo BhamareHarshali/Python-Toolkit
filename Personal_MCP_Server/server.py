@@ -94,37 +94,51 @@ def complete_task(task_id: int) -> dict:
 
 # ---------- DELETE (needs confirmation) ----------
 
+
 @mcp.tool()
 @audited
 @requires_write
 def delete_note(note_id: int, confirmation_token: str | None = None) -> dict:
-    """Permanently delete a note. This takes two steps.
-    Step 1: call with only note_id. You get a preview of the note and a
+    """Permanently delete a note using two-step confirmation.
+
+    Step 1: Call with only note_id. You get a preview of the note and a
     confirmation_token. Show the preview to the user and ask if they want
     to delete it.
-    Step 2: only after the user says yes, call again with the same note_id
-    and the confirmation_token."""
+    Step 2: Only after the user says yes, call again with the same note_id
+    and the confirmation_token.
+    """
     note = database.get_note(note_id)
+
     if note is None:
         raise ValueError(f"No note found with id {note_id}")
 
+    # STEP 1: Preview and generate confirmation token
     if confirmation_token is None:
         token = create_token("delete_note", note_id)
+
         return {
             "status": "confirmation_required",
             "note": note,
             "confirmation_token": token,
-            "message": "Nothing deleted yet. Ask the user to confirm, "
-                       "then call again with this token.",
+            "message": (
+                "Nothing deleted yet. Ask the user to confirm, "
+                "then call again with this token."
+            ),
         }
 
+    # STEP 2: Validate token before deletion
     if not consume_token(confirmation_token, "delete_note", note_id):
         raise ValueError(
             "Invalid or expired confirmation token. "
             "Start again without a token."
         )
+
     database.delete_note(note_id)
-    return {"status": "deleted", "id": note_id}
+
+    return {
+        "status": "deleted",
+        "id": note_id
+    }
 
 
 if __name__ == "__main__":

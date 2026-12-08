@@ -1,151 +1,203 @@
-# Personal MCP Server
+﻿# Personal Data MCP Server
 
-A secure, local personal data management server built with Python, SQLite, and the Model Context Protocol (MCP).
+An MCP (Model Context Protocol) server that lets an AI assistant manage my notes,
+expenses, and tasks, with security controls built in: permission scopes, an audit
+log, and two-step confirmation for destructive actions.
 
-This project allows AI assistants such as Claude Desktop to interact with personal data through structured MCP tools, with permission controls, audit logging, input validation, and confirmation before deleting records.
+## Project demonstrations
 
-## Project Overview
+### MCP connection
+![MCP Connection](docs/gif_segments/02_mcp_connection.gif)
 
-The Personal MCP Server connects an AI assistant to a local SQLite database.
+### Live features
+![Live Features](docs/gif_segments/03_live_features.gif)
 
-Instead of directly accessing the database, the AI assistant communicates through MCP tools exposed by the Python server.
+### Docker deployment
+![Docker Demo](docs/gif_segments/04_docker.gif)
 
-The server controls which operations are allowed and records tool activity in an audit log.
+[Watch the complete project demonstration](docs/personal_mcp_server_final.mp4)
 
-## Key Features
+## Why this project
 
-- **Personal Data Management:** Manage notes, tasks, and expenses.
-- **MCP Integration:** Connect AI assistants through the Model Context Protocol.
-- **SQLite Database:** Store information locally.
-- **Input Validation:** Reject invalid inputs and unsafe operations.
-- **Permission Management:** Support read-only and read-write modes.
-- **Audit Logging:** Record successful, denied, and failed operations.
-- **Delete Confirmation:** Require a valid confirmation token before deleting notes.
-- **Token Expiration:** Reject expired deletion confirmation tokens.
+AI assistants are only useful with access to real data, but access without controls
+is risky. This project shows how to expose personal data to an AI safely:
+least-privilege defaults, a full record of every action, and a deliberate process
+for irreversible changes.
 
-## Technology Stack
+## Key features
 
-| Technology | Purpose |
-|---|---|
-| Python 3.11 | Backend development |
-| MCP SDK 1.30.0 | AI assistant integration |
-| SQLite | Local database |
-| Pydantic | Input validation |
-| Pytest / Python tests | Testing |
+- **Personal data management:** notes, tasks, and expenses stored in SQLite.
+- **MCP integration:** 10 tools exposed to any MCP client such as Claude Desktop.
+- **Permission scopes:** read-only by default, write access only when enabled.
+- **Audit logging:** every tool call recorded as `success`, `error`, or `denied`.
+- **Two-step delete:** a preview plus a one-time code that expires after 2 minutes.
+- **Input validation:** Pydantic checks plus database `CHECK` constraints.
+- **Docker packaging:** runs in a container as a non-root user, data kept in a volume.
 
 ## Architecture
 
-```text
-       AI Assistant
-      (Claude Desktop)
-             |
-             | MCP Protocol
-             v
-       Python MCP Server
-          (server.py)
-             |
-      +------+------+
-      |      |      |
-      v      v      v
-   Notes   Tasks  Expenses
-      |      |      |
-      +------+------+
-             |
-             v
-       SQLite Database
-             |
-      +------+------+
-      |             |
-      v             v
- Permission     Audit Log
-   System
-```
 
-## Security Features
+                 AI Assistant
+                (Claude Desktop)
+                       |
+                       | MCP Protocol (STDIO)
+                       v
+                Python MCP Server
+                   (server.py)
+                       |
+          +------------+------------+
+          |            |            |
+          v            v            v
+       Notes          Tasks       Expenses
+          |            |            |
+          +------------+------------+
+                       |
+                       v
+                SQLite Database
+                  (database.py)
+                       |
+          +------------+------------+
+          |                         |
+          v                         v
+     Permission System          Audit Log
+     (permissions.py)           (audit.py)
 
-### 1. Permission Control
-- Read-only mode is the default.
-- Write operations require read-write mode.
-- Unauthorized write requests are rejected.
+                       ^
+                       |
+              Delete Confirmation
+               (confirmations.py)
 
-### 2. Audit Logging
-Records tool activity, including successful operations, denied requests, and errors.
+## Available tools
 
-### 3. Delete Confirmation
-- First request generates a deletion preview.
-- A confirmation token is generated.
-- The token expires after two minutes.
-- A valid confirmation is required before deletion.
+| Area | Tool | Description |
+|---|---|---|
+| Notes | `add_note` | Save a new note |
+| Notes | `list_notes` | List all notes, newest first |
+| Notes | `search_notes` | Find notes by keyword |
+| Notes | `delete_note` | Delete a note using two-step confirmation |
+| Expenses | `add_expense` | Record an expense (amount must be positive) |
+| Expenses | `list_expenses` | List expenses, optionally by category |
+| Expenses | `get_total_expenses` | Total spending, optionally by category |
+| Tasks | `add_task` | Add a task (starts as pending) |
+| Tasks | `list_tasks` | List tasks, optionally by status |
+| Tasks | `complete_task` | Mark a task as done |
 
-### 4. Input Validation
-Validates user inputs and rejects invalid expense amounts and unsafe inputs.
+## Security design
 
-## Project Structure
+- **Read-only by default.** Write tools run only when `MCP_MODE=read-write` is set.
+  Any other value, including typos, falls back to read-only.
+- **Audit log.** Every tool call is recorded with time, tool, arguments, and status.
+- **Two-step delete.** `delete_note` first returns a preview and a one-time code.
+  The code expires after 2 minutes, works once, and is tied to one note.
+- **Input validation.** Pydantic rejects bad input (for example, a negative expense)
+  before it reaches the database, and the database has its own `CHECK` constraints.
+- **Safe SQL.** All queries are parameterized, and a test confirms an injection
+  attempt does nothing.
+- **Container hardening.** The Docker image runs as a non-root user.
 
-```text
-personal-mcp-server/
-│
-├── server.py
-├── database.py
-├── permissions.py
-├── audit.py
-├── test_database.py
-├── test_permissions.py
-├── requirements.txt
-├── .gitignore
-│
-└── README.md
-```
+### Known limitations
 
-## Installation
+- The server cannot force an AI to ask the human before confirming a delete. The
+  two-step flow makes deletes deliberate and visible, and the MCP client's permission
+  prompt remains the human checkpoint.
+- Calls rejected by Pydantic validation never reach the tool code, so they are not
+  written to the audit log.
+- Delete confirmation codes are stored in memory and reset when the server restarts.
 
-### 1. Clone the repository
+## Run it
+
+### With Docker (recommended)
 
 ```bash
-git clone YOUR_GITHUB_REPOSITORY_URL
-cd personal-mcp-server
+docker build -t personal-mcp-server .
+docker run -i --rm -v personal-mcp-data:/data -e MCP_MODE=read-write personal-mcp-server
 ```
 
-### 2. Create a virtual environment
+Omit `-e MCP_MODE=read-write` to run in read-only mode. Data is stored in the
+`personal-mcp-data` volume, so it survives container restarts.
+
+### Connect to Claude Desktop
+
+Add this to `claude_desktop_config.json`, then fully quit and reopen Claude Desktop:
+
+```json
+{
+  "mcpServers": {
+    "personal-data": {
+      "command": "docker",
+      "args": ["run", "-i", "--rm", "-v", "personal-mcp-data:/data",
+               "-e", "MCP_MODE=read-write", "personal-mcp-server"]
+    }
+  }
+}
+```
+
+### Without Docker
 
 ```bash
 python -m venv .venv
+.venv\Scripts\Activate.ps1      # Windows PowerShell
+pip install -r requirements.txt
+python server.py
 ```
 
-### 3. Activate the environment
-
-Windows PowerShell:
-
-```powershell
-.venv\Scripts\Activate.ps1
-```
-
-### 4. Install dependencies
+Test it with the MCP Inspector:
 
 ```bash
-pip install -r requirements.txt
+npx @modelcontextprotocol/inspector -e MCP_MODE=read-write python server.py
 ```
 
-### 5. Configure Claude Desktop
+## Tests
 
-Add the MCP server configuration to your Claude Desktop configuration file, using the correct absolute paths to your Python executable and `server.py`.
+```bash
+pip install pytest
+pytest -v
+```
 
-### 6. Run and test
+21 tests cover the database layer, permission scopes, and confirmation tokens.
 
-Start Claude Desktop and verify that the Personal MCP Server is connected and its tools are available.
+## Project structure
 
-## Testing
+```text
+personal-mcp-server/
+|-- server.py
+|-- database.py
+|-- permissions.py
+|-- audit.py
+|-- confirmations.py
+|-- test_database.py
+|-- test_permissions.py
+|-- test_confirmations.py
+|-- docs/
+|   |-- gif_segments/
+|   |   |-- 02_mcp_connection.gif
+|   |   |-- 03_live_features.gif
+|   |   |-- 04_docker.gif
+|   |-- personal_mcp_server_final.mp4
+|-- Dockerfile
+|-- .dockerignore
+|-- .gitignore
+|-- requirements.txt
+|-- README.md
+```
 
-The project includes tests for database operations and permission controls.
+## Stack
 
-The implementation has passed 15 tests during development.
+Python 3.11, MCP Python SDK 1.30.0 (FastMCP), SQLite, Pydantic, pytest, Docker.
 
-## Future Improvements
+## What I learned
 
-- Docker containerization
-- Improved deployment documentation
-- Additional automated security tests
-- Production-ready configuration management
+- An MCP server launched by a client starts in a different environment than my
+  terminal, so I learned to pass settings (like the Python path and `MCP_MODE`)
+  explicitly through the client config.
+- STDIO servers must never `print()`, because stdout carries the protocol messages.
+- A safe default (read-only) matters more than a good warning.
+
+## Future improvements
+
+- Log delete previews as a separate status from completed deletes
+- Add a currency field to expenses
+- Add GitHub Actions to run the tests automatically
 
 ## Author
 
@@ -154,8 +206,3 @@ The implementation has passed 15 tests during development.
 GitHub: [BhamareHarshali](https://github.com/BhamareHarshali)
 
 LinkedIn: [Harshali Bhamare](https://linkedin.com/in/harshali-bhamare-157966354/)
-
----
-
-Built as a hands-on project to explore secure AI integrations using the Model Context Protocol.
-

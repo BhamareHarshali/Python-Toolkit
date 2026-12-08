@@ -8,7 +8,7 @@ _pending = {}
 
 def create_token(action, target_id):
     """Make a one-time code tied to one action on one item."""
-    token = secrets.token_hex(3)
+    token = secrets.token_hex(16)
     _pending[token] = (action, target_id, time.time() + TOKEN_LIFETIME_SECONDS)
     return token
 

@@ -1,9 +1,12 @@
-
+import os
 import sqlite3
 from pathlib import Path
 
-# The database file will be created next to this script
-DB_PATH = Path(__file__).parent / "personal_data.db"
+# Use MCP_DB_PATH if set (Docker uses this); otherwise store the database
+# next to this script, exactly as before
+DB_PATH = Path(
+    os.environ.get("MCP_DB_PATH") or Path(__file__).parent / "personal_data.db"
+)
 
 SCHEMA = """
 CREATE TABLE IF NOT EXISTS notes (

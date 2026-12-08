@@ -1,4 +1,4 @@
-
+﻿
 # Python cache
 __pycache__/
 *.py[cod]
@@ -22,3 +22,16 @@ venv/
 
 # IDE
 .vscode/
+
+# Documentation media
+docs/*
+!docs/gif_segments/
+!docs/gif_segments/*.gif
+!docs/personal_mcp_server_final.mp4
+# Local backup files
+README_backup.md
+README_diff.txt
+server_diff.txt
+# Ignore GIF preview and palette files
+docs/gif_segments/*_preview.jpg
+docs/gif_segments/*_palette.png
